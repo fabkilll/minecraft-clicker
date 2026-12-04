@@ -28,6 +28,7 @@
  const MAX_STYLE_VALUE = 9;
 
  /* MAIN */
+loadGame();
  updateUI();
 
 button.addEventListener("click", increaseClicks);
@@ -62,7 +63,10 @@ rebirthButton.addEventListener("click", rebirth);
      }
  }, 1000);
 
- /* FUNCTIONS */
+ // Save progress every second
+setInterval(saveGame, 1000);
+
+/* FUNCTIONS */
 
  function increaseClicks() {
      clicks += clickPower * multiplier;
@@ -94,6 +98,30 @@ rebirthButton.addEventListener("click", rebirth);
          }
 
          updateUI();
+     }
+ }
+
+ function saveGame() {
+     Memory.save("game", { clicks, cps, multiplier, clickPower, clicksForRebirth, buttonStyle });
+ }
+
+ function loadGame() {
+     const saved = Memory.load("game");
+     if (!saved) return;
+
+     clicks = saved.clicks ?? 0;
+     cps = saved.cps ?? 0;
+     multiplier = saved.multiplier ?? 1;
+     clickPower = saved.clickPower ?? 1;
+     clicksForRebirth = saved.clicksForRebirth ?? 5000;
+     buttonStyle = saved.buttonStyle ?? 1;
+
+     cpsParagraph.textContent = `Clicks per second: ${cps}`;
+     multiplierHeader.textContent = `Multiplier: ${multiplier}x`;
+     rebirthButton.textContent = `Rebirth (${clicksForRebirth} Clicks)`;
+
+     if (buttonStyle > 1 && buttonStyle <= MAX_STYLE_VALUE) {
+         button.style.background = `url("assets/button_variants/${buttonStyle}.png") no-repeat center / 100% 100%`;
      }
  }
 
