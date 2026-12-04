@@ -7,19 +7,24 @@
  const pickaxeButton = document.querySelector(".buy-pickaxe");
  const drillButton = document.querySelector(".buy-drill");
  const tntButton = document.querySelector(".buy-tnt");
+ const ironPickaxeButton = document.querySelector(".buy-iron-pickaxe");
+ const villagerButton = document.querySelector(".buy-villager");
 
  const rebirthButton = document.querySelector(".rebirth-button");
 
- let clicksForRebirth = 10000;
+ let clicksForRebirth = 5000;
  let clicks = 0;
  let cps = 0;
  let multiplier = 1;
 
  let buttonStyle = 1;
+ let clickPower = 1;
 
  const PICKAXE_VALUE = 100;
  const DRILL_VALUE = 1000;
  const TNT_VALUE = 10000;
+ const IRON_PICKAXE_VALUE = 500;
+ const VILLAGER_VALUE = 100000;
  const MAX_STYLE_VALUE = 9;
 
  /* MAIN */
@@ -39,6 +44,14 @@ tntButton.addEventListener("click", () => {
      buy(TNT_VALUE, TNT_VALUE / 100);
 });
 
+ironPickaxeButton.addEventListener("click", () => {
+    buyClickPower(IRON_PICKAXE_VALUE, 4);
+});
+
+villagerButton.addEventListener("click", () => {
+    buy(VILLAGER_VALUE, VILLAGER_VALUE / 100);
+});
+
 rebirthButton.addEventListener("click", rebirth);
 
 // Asynchronously running
@@ -52,7 +65,7 @@ rebirthButton.addEventListener("click", rebirth);
  /* FUNCTIONS */
 
  function increaseClicks() {
-     clicks += 1 * multiplier;
+     clicks += clickPower * multiplier;
      clicksHeader.textContent = clicks;
  }
 
@@ -66,10 +79,11 @@ rebirthButton.addEventListener("click", rebirth);
          cpsParagraph.textContent = `Clicks per second: ${cps}`;
 
          multiplier*= 2;
+         clickPower = 1;
          multiplierHeader.textContent = `Multiplier: ${multiplier}x`;
 
          clicks -= clicksForRebirth;
-         clicksForRebirth*= 2;
+         clicksForRebirth = Math.round(clicksForRebirth * 1.5);
 
          rebirthButton.textContent = `Rebirth (${clicksForRebirth} Clicks)`;
 
@@ -79,6 +93,14 @@ rebirthButton.addEventListener("click", rebirth);
              button.style.background = `url("assets/button_variants/${buttonStyle}.png") no-repeat center / 100% 100%`;
          }
 
+         updateUI();
+     }
+ }
+
+ function buyClickPower(value, amount) {
+     if (clicks >= value) {
+         clickPower += amount;
+         clicks -= value;
          updateUI();
      }
  }
